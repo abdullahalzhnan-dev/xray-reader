@@ -9,7 +9,7 @@
   let last = null;                // last analysis, for the PDF
 
   // ---------------------------------------------------------------- offline support
-  const CACHE = "cxr-reader-v1";          // same name as in sw.js
+  const CACHE = "cxr-reader-v2";          // same name as in sw.js
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});
     navigator.serviceWorker.ready.then(() => setTimeout(() => {   // keep the pictures for offline use
@@ -102,7 +102,33 @@
 
   $("logout").addEventListener("click", () => { try { localStorage.removeItem(KEY_STORE); } catch (e) {} location.reload(); });
 
+  // ---------------------------------------------------------------- test log (kept in this browser only, never sent anywhere)
+  const LOG_STORE = "cxr_log_v1";
+  const readLog = () => { try { return JSON.parse(localStorage.getItem(LOG_STORE) || "[]"); } catch (e) { return []; } };
+  function refreshLog() {
+    const n = readLog().length;
+    $("logbox").hidden = n === 0;
+    $("logcount").textContent = `${n} X-ray${n === 1 ? "" : "s"} read on this device. The images themselves are not kept.`;
+  }
+  function addLog(e) { const l = readLog(); l.push(e); try { localStorage.setItem(LOG_STORE, JSON.stringify(l)); } catch (_) {} refreshLog(); }
+  $("logdl").addEventListener("click", () => {
+    const cols = ["Date and time", "Report ID", "Image file", "Result", "Disease-likelihood score (0-100)", "Findings detected",
+                  "Closest findings (below cut-off)", "Physician diagnosis", "Notes"];
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = [cols.map(q).join(",")].concat(readLog().map(e =>
+      [e.when, e.id, e.file, e.result, e.score, e.findings, e.close, "", ""].map(q).join(",")));
+    const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const now = new Date(), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `XRay_test_log_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}.csv`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  });
+  $("logclear").addEventListener("click", () => {
+    if (confirm("Delete the test log on this device? Download it first if you still need it.")) { try { localStorage.removeItem(LOG_STORE); } catch (e) {} refreshLog(); }
+  });
+
   function ready() {
+    refreshLog();
     show("v-home");
     if (location.hash === "#parity") $("parity").hidden = false;
   }
@@ -122,6 +148,7 @@
   document.addEventListener("click", ev => { if (ev.target.closest("[data-home]")) goHome(); });
 
   function goHome() {
+    refreshLog();
     f.value = ""; d.classList.remove("has"); pv.removeAttribute("src"); fn.textContent = ""; go.disabled = true;
     show("v-home");
   }
@@ -194,6 +221,12 @@
     const uid = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
     const orig = previewPNG(r.dec), cam = r.is_clear ? null : heatPNG(r.x, r.cam);
     last = { file, r, uid, now, orig, cam };
+    addLog({ when: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
+             id: `RPT-${uid}`, file: file.name || "image",
+             result: r.is_clear ? "No significant finding" : "Possible findings: physician review required",
+             score: r.score100,
+             findings: r.rows.map(([d, w, pc, st]) => `${d}${st ? "*" : ""}: ${w}${pc !== null ? ` (about ${pc}%)` : ""}`).join("; "),
+             close: r.close.join("; ") });
 
     const p100 = r.score100;
     const circle = '<div class="scorebox"><svg viewBox="0 0 100 100"><path d="M52 7 C80 6 95 28 93 52 C91 79 68 95 46 93 ' +

@@ -1,9 +1,9 @@
 /* Offline support. Small page files: network first (so updates arrive), cached copy when offline.
    Large files (models, engine, fonts, pictures): cached once, then served from the device. */
-const CACHE = "cxr-reader-v1";
+const CACHE = "cxr-reader-v2";
 const SHELL = ["./", "index.html", "style.css", "core.js", "report.js", "app.js", "manifest.webmanifest", "version.json",
-  "vendor/pako_inflate.min.js", "vendor/UPNG.js", "vendor/ort.wasm.min.js", "vendor/jspdf.umd.min.js",
-  "vendor/ort-wasm-simd-threaded.wasm", "vendor/ort-wasm-simd-threaded.mjs",
+  "vendor/pako_inflate.min.js", "vendor/UPNG.js", "vendor/ort.wasm-core.min.js", "vendor/jspdf.umd.min.js",
+  "vendor/ort-wasm-simd.wasm", "vendor/ort-wasm.wasm",
   "fonts/caveat-latin-500-normal.woff2", "fonts/caveat-latin-700-normal.woff2", "fonts/libre-franklin-latin-400-normal.woff2",
   "fonts/libre-franklin-latin-500-normal.woff2", "fonts/libre-franklin-latin-600-normal.woff2",
   "fonts/playfair-display-latin-700-normal.woff2", "fonts/playfair-display-latin-900-normal.woff2",

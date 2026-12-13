@@ -196,7 +196,10 @@ const CXR = (() => {
   const S = {};
   async function init(files) {
     ort.env.wasm.numThreads = 1;
-    ort.env.wasm.simd = true;
+    ort.env.wasm.wasmPaths = "vendor/";
+    // SIMD build where the browser supports it, plain build otherwise (older iPhones / iOS before 16.4).
+    // Both give the same numbers; SIMD is only faster.
+    if (typeof window !== "undefined" && window.__CXR_FORCE_NO_SIMD) ort.env.wasm.simd = false;
     S.session = await ort.InferenceSession.create(files["cxr_models.onnx"], { executionProviders: ["wasm"] });
     const J = (n) => JSON.parse(new TextDecoder().decode(files[n]));
     S.probe = J("normal_probe.json");
