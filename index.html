@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Chest X-Ray Reader</title>
+<meta name="theme-color" content="#f3ecdf">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="X-Ray Reader">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="halftone"></div><div class="halftone b"></div>
+<header><div class="brand">The Chest <i>X-Ray</i> Reader</div>
+<div class="mast">An illustrated research tool &middot; Hybrid system v1.1</div></header>
+<main>
+
+<!-- ============ LOCK / LOADING ============ -->
+<section id="v-lock" class="view lock">
+  <div class="kicker">Research team access</div>
+  <h1>Enter the <mark>team password.</mark></h1>
+  <p class="lede">The models in this tool are encrypted. They open only with the password your team shared with you,
+    and everything runs on this device: your X-ray never leaves it.</p>
+  <form id="lockform" autocomplete="off">
+    <div class="specimen"><span class="tape l"></span><span class="tape r"></span>
+      <input class="field" id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+      <label class="check"><input type="checkbox" id="remember" checked> Remember on this device</label>
+      <div class="err" id="pwerr"></div>
+      <div class="loadbar" id="lbar"><i id="lbari"></i></div>
+      <div class="loadtxt" id="ltxt"></div>
+    </div>
+    <div class="actions"><button class="btn" id="unlock" type="submit" disabled>Open &rarr;</button></div>
+  </form>
+  <p class="fine">First visit downloads the models once (about 50&nbsp;MB). After that the app opens instantly and works offline.</p>
+</section>
+
+<!-- ============ HOME ============ -->
+<section id="v-home" class="view" hidden>
+  <div class="hero">
+    <div>
+      <div class="kicker">An illustrated explainer &middot; 21 findings</div>
+      <h1>What is your <em>chest X-ray</em> <mark>trying to say?</mark></h1>
+      <p class="lede">Behind twelve pairs of ribs sit the lungs and the heart. Hand this tool one frontal radiograph and
+        it will read it the way it was taught: by thousands of images checked by radiologists.</p>
+      <form id="f">
+        <div class="specimen"><span class="tape l"></span><span class="tape r"></span>
+          <label class="drop" id="drop">
+            <div class="empty"><div class="hand">Place the radiograph here</div>
+              <small>drag it in, or tap to choose &middot; PNG or JPG, frontal view</small>
+              <svg class='arrow' viewBox='0 0 80 60' fill='none' stroke='#1f1b16' stroke-width='2.5' stroke-linecap='round'><path d='M10 6c20 4 40 14 46 40'/><path d='M46 38l10 10 8-14'/></svg></div>
+            <img id="pv" alt="">
+            <input type="file" name="file" id="file" accept="image/*" hidden>
+          </label>
+          <div class="fname" id="fn"></div>
+        </div>
+        <div class="actions"><button class="btn" id="go" type="submit" disabled>Read the X-ray &rarr;</button></div>
+      </form>
+      <p class="fine">Original image files read best; photos of a screen do not. Research aid only, not a diagnosis.</p>
+      <p class="fine"><button class="linkbtn" id="logout" type="button">Forget the password on this device</button></p>
+    </div>
+    <div class="plate" style="position:relative">
+      <div class="bigno">21</div>
+      <div class="frame"><img src="art/heart_lungs_color.jpg" alt="" onerror="this.closest('.plate').classList.add('noimg')">
+        <svg class="ann" viewBox="0 0 100 133" preserveAspectRatio="none">
+          <path d="M-8 74 C 0 76, 8 80, 14 84" style="animation-delay:1.2s"/>
+          <path class="c" d="M104 32 C 96 36, 86 41, 76 46" style="animation-delay:1.6s"/>
+          <path d="M-6 40 C 10 44, 26 48, 38 52" style="animation-delay:2s"/>
+          <path class="c" d="M106 104 C 94 100, 80 94, 68 88" style="animation-delay:2.4s"/>
+        </svg>
+        <div class="label b" style="left:-27%;top:51%;animation-delay:1.5s">right lung</div>
+        <div class="label b" style="right:-17%;top:17%;animation-delay:1.9s">bronchial<br>tree</div>
+        <div class="label" style="left:-24%;top:25%;animation-delay:2.3s">the aorta</div>
+        <div class="label" style="right:-22%;top:75%;animation-delay:2.7s">the heart</div>
+      </div>
+      <div class="figcap"><b>FIG. 1</b> &nbsp;The heart and lungs, anterior view. Vintage anatomical engraving, hand-tinted.</div>
+    </div>
+  </div>
+  <div class="parity" id="parity" hidden>
+    <div class="kicker">Developer &middot; parity check</div>
+    <p>Choose the same images you ran through <code>parity_python.py</code> on the computer. The results are saved as <b>parity_web.json</b>.</p>
+    <input type="file" id="pfiles" accept="image/*" multiple>
+    <pre id="plog"></pre>
+  </div>
+</section>
+
+<!-- ============ ERROR (unreadable image) ============ -->
+<section id="v-err" class="view" hidden>
+  <div class="kicker">Hmm.</div><h1>That image could <mark>not be read.</mark></h1>
+  <p class="lede">Please upload a chest X-ray as a PNG or JPG file.</p>
+  <button class="btn" type="button" data-home>&larr; Try again</button>
+  <div class="plate" style="max-width:300px;margin:40px 0 0"><div class="frame tilt-l"><img src="art/chest_vessels_engraving.jpg" alt="" onerror="this.closest('.plate').classList.add('noimg')"></div>
+    <div class="figcap"><b>FIG. 1</b> &nbsp;The neck and chest wall.</div></div>
+</section>
+
+<!-- ============ RESULT (filled by app.js) ============ -->
+<section id="v-res" class="view" hidden></section>
+
+</main>
+<div class="credits">Illustrations: vintage anatomical engravings of the heart, lungs and chest
+  (one via Freepik). &nbsp;&middot;&nbsp; Chest X-Ray Reader, hybrid system v1.1.
+  Research prototype, not a medical device.</div>
+
+<!-- reading overlay -->
+<div class="ov" id="ov"><div class="readrow">
+  <div class="plate eng"><div class="frame"><img src="art/heart_lungs_engraving.jpg" alt="" onerror="this.closest('.plate').classList.add('noimg')"><div class="sweep"></div></div>
+    <div class="figcap"><b>FIG. 2</b> &nbsp;The lungs, the bronchi and the heart.</div></div>
+  <div class="panel">
+  <h2>Reading the image&hellip;</h2>
+  <div class="polaroid"><svg class='loupe' viewBox='0 0 100 100'><circle cx='40' cy='40' r='28' fill='rgba(255,216,77,.25)' stroke='#1f1b16' stroke-width='6'/><circle cx='40' cy='40' r='20' fill='none' stroke='#fff' stroke-width='2' opacity='.6'/><path d='M61 61l26 26' stroke='#1f1b16' stroke-width='11' stroke-linecap='round'/></svg><img id="pv2" alt=""><div class="cap">your X-ray</div></div><br>
+  <ul class="steps" id="steps">
+    <li>Reading the image</li><li>Checking 14 findings with the fine-tuned model</li>
+    <li>Checking 7 more with the pretrained model</li><li>Deciding: normal or not</li>
+    <li>Drawing the heat map and the report</li></ul>
+</div></div></div>
+
+<!-- printer overlay -->
+<div class="ov" id="pov"><div class="panel"><div class="printer"><div class="pr-top"></div>
+  <div class="pr-body"><div class="pr-name">The Reader</div><div class="pr-led"></div></div><div class="pr-slot"></div>
+  <div class="pr-out"><div class="paper"><div class="h">Chest X-Ray Report</div><div class="ln m"></div>
+  <div class="ln s"></div><div class="im"></div><div class="im"></div><div class="ln"></div><div class="ln m"></div>
+  <div class="ln s"></div></div></div></div>
+  <div class="ptext" id="pt">Hot off the press&hellip;<small>printing your report</small></div></div></div>
+
+<script src="vendor/pako_inflate.min.js"></script>
+<script src="vendor/UPNG.js"></script>
+<script src="vendor/ort.wasm.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="core.js"></script>
+<script src="report.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
